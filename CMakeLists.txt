@@ -57,11 +57,11 @@ set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pe_holiday" CACHE PATH
 get_filename_component(PEH_TEST_DIR "${PEH_TEST_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 
 # Developer defaults for the window half (KLEND_BUILD_GUI=ON): the Wayland glue is a working copy kept in
-# test_VkCanvasLbLaw (src_Klendario never contains it) and so is the headless capture runner.
-set(KLEND_GLUE_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VkCanvasLbLaw/glue/linux" CACHE PATH
+# test_VulkanCanvas (src_Klendario never contains it) and so is the headless capture runner.
+set(KLEND_GLUE_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanCanvas/glue/linux" CACHE PATH
     "Linux Wayland glue dir handed to src_Klendario (vk_canvas_wayland, app_shell_wayland)")
-set(KLEND_CAPTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VkCanvasLbLaw/capture" CACHE PATH
-    "vk_canvas_capture (headless screenshot runner) of test_VkCanvasLbLaw")
+set(KLEND_CAPTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanCanvas/capture" CACHE PATH
+    "vk_canvas_capture (headless screenshot runner) of test_VulkanCanvas")
 
 # app_shell's min-text-size generator lives in test_VulkanFontEngine (needs its FreeType submodule).
 set(FONT_ENGINE_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanFontEngine" CACHE PATH
