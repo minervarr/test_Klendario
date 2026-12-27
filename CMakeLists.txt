@@ -56,10 +56,9 @@ set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pe_holiday" CACHE PATH
     "Path of the pe-holiday-calc tests (inside this repository)")
 get_filename_component(PEH_TEST_DIR "${PEH_TEST_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 
-# Developer defaults for the window half (KLEND_BUILD_GUI=ON): the Wayland glue is a working copy kept in
-# test_VulkanCanvas (src_Klendario never contains it) and so is the headless capture runner.
-set(KLEND_GLUE_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanCanvas/glue/linux" CACHE PATH
-    "Linux Wayland glue dir handed to src_Klendario (vk_canvas_wayland, app_shell_wayland)")
+# Developer defaults for the window half (KLEND_BUILD_GUI=ON): the application is src_linux_Klendario; the
+# headless capture runner is a working copy kept in test_VulkanCanvas.
+set(KLEND_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_linux_Klendario" CACHE PATH "Linux application (src_linux_Klendario)")
 set(KLEND_CAPTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanCanvas/capture" CACHE PATH
     "vk_canvas_capture (headless screenshot runner) of test_VulkanCanvas")
 
@@ -69,7 +68,12 @@ set(FONT_ENGINE_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanFontEngine" 
 
 # The application is built as a subproject. Its build tree sits in <build>/klend_src.
 set(KLEND_SRC_BIN "${CMAKE_CURRENT_BINARY_DIR}/klend_src")
-add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
+if(KLEND_BUILD_GUI)
+    add_subdirectory("${KLEND_LINUX_DIR}" "${CMAKE_BINARY_DIR}/klend_linux")
+    set(KLEND_SRC_BIN "${CMAKE_BINARY_DIR}/klend_linux/app")
+else()
+    add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
+endif()
 
 # The 7 suites of pe-holiday-calc (date_test, easter_test, holiday_test, registry_test, custom_provider_test,
 # pe_test, pe_official_calendar_test); the library targets exist now, CTest is included.
@@ -264,7 +268,7 @@ if(KLEND_BUILD_GUI AND TARGET klend_ario_gui)
             vk_canvas_text
             app_shell)
         target_compile_options(klend_ario_capture PRIVATE -Wall)
-        set_target_properties(klend_ario_capture PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${KLEND_SRC_BIN}/gui")
+        set_target_properties(klend_ario_capture PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
         add_dependencies(klend_ario_capture compile_font_shaders compile_font_compute_shaders compile_canvas_shaders generate_ui_min_text_size)
         add_dependencies(klend_ario_capture klend_ario_gui_assets)
     endif()
@@ -278,7 +282,7 @@ if(KLEND_BUILD_GUI AND TARGET klend_ario_gui)
         vk_canvas_text
         app_shell)
     target_compile_options(klend_ario_edit_bench PRIVATE -Wall)
-    set_target_properties(klend_ario_edit_bench PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${KLEND_SRC_BIN}/gui")
+    set_target_properties(klend_ario_edit_bench PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
     add_dependencies(klend_ario_edit_bench generate_ui_min_text_size)
     add_dependencies(klend_ario_edit_bench klend_ario_gui_assets)
 endif()
